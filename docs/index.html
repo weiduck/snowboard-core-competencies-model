@@ -64,7 +64,7 @@ button.big{min-width:64px;font-weight:600}
     <div class="dim" id="h4"></div>
   </div>
   <div id="rcol"><div id="views" class="card">
-    <button data-v="back" class="on">後方</button><button data-v="front">前方</button><button data-v="toe">腳尖側</button><button data-v="heel">腳跟側</button><button data-v="top">上方</button><button data-v="sky">高空看軌跡</button><button data-v="reset">重設</button>
+    <button data-v="back" class="on">後方</button><button data-v="front">前方</button><button data-v="toe">腳尖側</button><button data-v="heel">腳跟側</button><button data-v="top">上方</button><button data-v="sky">高空看軌跡</button><button data-v="flu" class="flv" title="鏡頭在下坡，沿 Fall Line 往上坡看：滑手朝你滑下來">Fall Line 往上看</button><button data-v="fld" class="flv" title="鏡頭在上坡，沿 Fall Line 往下坡看：滑手背對你滑下去">Fall Line 往下看</button><button data-v="reset">重設</button>
   </div><div id="cc" class="card"></div></div>
   <div id="gap">這一格原片沒有抓到人</div>
   <div id="ecb"></div>
@@ -233,6 +233,7 @@ arrow.rotation.x=-Math.PI/2;arrow.position.set(0,0.008,-1.25);arrow.renderOrder=
 
 // ---------------- Fall Line（滾落線，推算）：紅線穿過人的腳下，本地 −Z＝下坡，三角形尖端朝下坡；每格照資料裡的角度轉
 const FLM=M.fl||null,flG=new THREE.Group();flG.visible=false;ground.add(flG);
+if(!FLM)document.querySelectorAll('#views .flv').forEach(b=>{b.style.display='none';});
 if(FLM){
   const P=[],quad=(x1,z1,x2,z2,x3,z3,x4,z4)=>{P.push(x1,0,z1,x2,0,z2,x3,0,z3,x1,0,z1,x3,0,z3,x4,0,z4);};
   const W=0.03,L=30,A=0.24,DZ=0.62;
@@ -272,7 +273,9 @@ let markG=null,markAll=[],lap=0;
 
 // ---------------- 鏡頭：自己寫的環繞控制
 const HOME={tx:0,ty:M.cfg.lookH,tz:0,rad:EFF,az:0,pol:Math.acos((M.cfg.camH-M.cfg.lookH)/EFF)};
-const cam={...HOME};let tween=null,viewLock='back',dirty=true;
+const cam={...HOME};let tween=null,viewLock='back',dirty=true,flPh=null;      // flPh＝這一格 Fall Line 相對行進方向的角度（弧度），沒有就是 null
+const wrapPi=x=>x-2*Math.PI*Math.round(x/(2*Math.PI));
+const flAz=name=>(name==='flu'?Math.PI:0)-(flPh||0);                      // Fall Line 視角的鏡頭方位：往上看＝鏡頭在下坡那一側，往下看＝鏡頭在上坡那一側
 function applyCam(){
   const sp=Math.sin(cam.pol);
   camera.position.set(cam.tx+cam.rad*sp*Math.sin(cam.az),cam.ty+cam.rad*Math.cos(cam.pol),cam.tz+cam.rad*sp*Math.cos(cam.az));
@@ -280,10 +283,11 @@ function applyCam(){
 }
 function flyTo(to){
   const from={...cam};let da=(to.az-from.az)%(2*Math.PI);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;
-  tween={from,to:{...to,az:from.az+da},t:0};
+  tween={from,to:{...to,az:from.az+da},t:0,want:to.az};
 }
 const segNow=()=>{const i=D.segOf[Math.min(NF-1,Math.max(0,Math.floor(playhead)))];return i>=0?i:lastSi;};
 const toeSign=()=>SEGS[segNow()].lead==='右腳'?-1:1;   // 左腳在前時腳尖朝行進方向的右手邊
+const FLV={rad:7,pol:Math.acos(1.6/7)};                                     // Fall Line 視角：離人 7 公尺、比注視點高 1.6 公尺
 function viewTarget(name){
   const t={...HOME};
   if(name==='front')t.az=Math.PI;
@@ -291,6 +295,7 @@ function viewTarget(name){
   else if(name==='heel')t.az=-toeSign()*Math.PI/2;
   else if(name==='top'){t.pol=0.03;t.rad=6.5;}
   else if(name==='sky'){t.pol=0.03;t.rad=42;t.tz=8;}          // 人在畫面上方，下面留給後面的軌跡
+  else if(name==='flu'||name==='fld'){t.az=flAz(name);t.rad=FLV.rad;t.pol=FLV.pol;}   // 沿 Fall Line 看；方位之後每一格跟著 Fall Line 更新
   return t;
 }
 function markView(){document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===viewLock));}
@@ -393,9 +398,9 @@ function show(){
     if(FLM&&s.fl){                                               // Fall Line：相對行進方向的角度（0.1 度；正＝偏右手邊）
       const a0=s.fl[k]*Math.PI/1800;let da=s.fl[k2]*Math.PI/1800-a0;da-=2*Math.PI*Math.round(da/(2*Math.PI));
       const ph=a0+da*t;let ang=Math.abs(Math.atan2(Math.sin(ph),Math.cos(ph)))*180/Math.PI;if(ang>90)ang=180-ang;
-      flG.visible=true;flG.rotation.y=-ph;flAng=ang;
+      flG.visible=true;flG.rotation.y=-ph;flAng=ang;flPh=ph;
       $('h6').textContent='板子與 Fall Line 夾角 '+Math.round(ang)+'°'+flSd(f);
-    }else{flG.visible=false;flAng=null;$('h6').textContent='';}
+    }else{flG.visible=false;flAng=null;flPh=null;$('h6').textContent='';}
     if(EG&&s.ext){                                               // 現在用哪一刃、腿伸直程度；換刃前後 0.3 秒跳出黃色提示
       const st=edgeAt(s,k+t);
       let near=null;for(const e of EV)if(e.si===si&&Math.abs(e.f-(f+t))<=0.3*FPS){near=e;break;}
@@ -412,7 +417,7 @@ function show(){
     $('h3').textContent=warnOf(s)?'⚠ 這個'+SW+'對原片的誤差偏大，姿勢只能參考':'';
   }else{
     curSi=-1;$('h1').textContent=fmt(f)+'　第 '+f+' 格';$('h2').textContent='';$('h3').textContent='';$('h5').textContent='';
-    flG.visible=false;flAng=null;$('h6').textContent='';
+    flG.visible=false;flAng=null;flPh=null;$('h6').textContent='';
     $('h7').textContent='';if(ecShown){ecShown=null;$('ecb').style.display='none';}
   }
   drawTL(f);
@@ -543,10 +548,15 @@ function tick(now){
     if(LOOP&&playhead>=LOOP[1]){playhead-=LOOP[1]-LOOP[0];lap++;}
     if(playhead>=NF-1){playhead=NF-1;setPlaying(false);}
   }
+  show();
+  if((viewLock==='flu'||viewLock==='fld')&&flPh!=null){          // Fall Line 視角：滑手轉彎時鏡頭不跟著轉，一直對準 Fall Line
+    const want=flAz(viewLock);
+    if(tween){tween.to.az+=wrapPi(want-tween.want);tween.want=want;}
+    else{const d=wrapPi(want-cam.az);if(d!==0){cam.az+=d;dirty=true;}}
+  }
   if(tween){tween.t=Math.min(1,tween.t+dt/0.35);const k=tween.t*tween.t*(3-2*tween.t),a=tween.from,b=tween.to;
     for(const n of ['tx','ty','tz','rad','az','pol'])cam[n]=a[n]+(b[n]-a[n])*k;
     if(tween.t>=1)tween=null;dirty=true;}
-  show();
   if(uwOpen)drawUW(uwT==null?now:uwT);
   if(dirty){const fs=Math.min(4,Math.max(1,cam.rad/9));flG.scale.set(fs,1,fs);
     if(markG){const ms=Math.min(3,Math.max(1,cam.rad/12));for(const m of markAll)for(const o of m.children)o.scale.set(ms,1,ms);}
@@ -554,7 +564,7 @@ function tick(now){
   requestAnimationFrame(tick);
 }
 applyCam();$('load').style.display='none';
-window.__viewer={get lap(){return lap;},get playhead(){return playhead;},get ccr(){return CCR;},ccOf,trail2,get markAll(){return markAll;},get playing(){return playing;},get frame(){return Math.floor(playhead);},seek(f){playhead=f;shownT=-1;},setPlaying,setView,cam,world,snow,trail,pathOf,fl:flG,get flAngle(){return flAng;},EV,edgeAt,setUW,jumpE,get marks(){return markG;},segs:SEGS,set uwT(v){uwT=v;}};   // 檢查用
+window.__viewer={get lap(){return lap;},get playhead(){return playhead;},get ccr(){return CCR;},ccOf,trail2,get markAll(){return markAll;},get playing(){return playing;},get frame(){return Math.floor(playhead);},seek(f){playhead=f;shownT=-1;},setPlaying,setView,cam,world,snow,trail,pathOf,fl:flG,get flAngle(){return flAng;},get flPh(){return flPh;},get viewLock(){return viewLock;},camera,EV,edgeAt,setUW,jumpE,get marks(){return markG;},segs:SEGS,set uwT(v){uwT=v;}};   // 檢查用
 requestAnimationFrame(tick);
 }catch(e){console.error(e);$('load').style.display='flex';$('load').innerHTML='載入失敗：'+String(e&&e.message||e).replace(/</g,'&lt;');}
 </script>
