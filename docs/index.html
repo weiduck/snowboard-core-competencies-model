@@ -64,7 +64,7 @@ button.big{min-width:64px;font-weight:600}
     <div class="dim" id="h4"></div>
   </div>
   <div id="rcol"><div id="views" class="card">
-    <button data-v="back" class="on">後方</button><button data-v="front">前方</button><button data-v="toe">腳尖側</button><button data-v="heel">腳跟側</button><button data-v="top">上方</button><button data-v="sky">高空看軌跡</button><button data-v="flu" class="flv" title="鏡頭在下坡，沿 Fall Line 往上坡看：滑手朝你滑下來">Fall Line 往上看</button><button data-v="fld" class="flv" title="鏡頭在上坡，沿 Fall Line 往下坡看：滑手背對你滑下去">Fall Line 往下看</button><button data-v="reset">重設</button>
+    <button data-v="back" class="on">後方</button><button data-v="front">前方</button><button data-v="toe">腳尖側</button><button data-v="heel">腳跟側</button><button data-v="top">上方</button><button data-v="sky">高空看軌跡</button><button data-v="flu" class="flv" title="鏡頭在下坡，沿 Fall Line 往上坡看：滑手朝你滑下來">Fall Line 往上看</button><button data-v="fld" class="flv" title="鏡頭在上坡，沿 Fall Line 往下坡看：滑手背對你滑下去">Fall Line 往下看</button><button data-v="fpv" title="第一人稱：鏡頭放在眼睛前面，跟著頭一起轉。拖曳＝轉頭看四周、滾輪／雙指開合＝視野大小、點兩下＝看回正前方">第一人稱 FPV</button><button data-v="reset">重設</button>
   </div><div id="cc" class="card"></div></div>
   <div id="gap">這一格原片沒有抓到人</div>
   <div id="ecb"></div>
@@ -89,6 +89,7 @@ button.big{min-width:64px;font-weight:600}
       <button id="prevS" title="上一個鏡頭（↑）">⏮ 上個鏡頭</button><button id="nextS" title="下一個鏡頭（↓）">下個鏡頭 ⏭</button>
       <button id="loop">重播這個鏡頭</button>
       <span id="egBtns" class="row" style="display:none"><span class="sep"></span><button id="prevE">◀ 上次換刃</button><button id="nextE">下次換刃 ▶</button><button id="uwb">Up／Down 說明</button></span>
+      <span id="stBtns" class="row" style="display:none"><span class="sep"></span><span>站姿</span><button data-st="1" class="on" title="Regular＝左腳在前">Regular</button><button data-st="-1" title="Goofy＝右腳在前（把同一套動作左右鏡像）">Goofy</button></span>
     </div>
     <canvas id="tl"></canvas>
     <div id="help">拖曳＝轉視角　滾輪／雙指開合＝拉遠近　右鍵或 Shift＋拖曳＝平移　空白鍵＝播放／暫停　← →＝逐格　時間軸：青＝有人體、橘＝誤差偏大、灰＝沒抓到人</div>
@@ -134,8 +135,13 @@ const lin=(r,g,b)=>new THREE.Color().setRGB(r,g,b,THREE.SRGBColorSpace);
 // ---------------- 人體（蒙皮交給顯示卡）
 const V=D.V,pos=new Float32Array(3*V),col=new Float32Array(3*V);
 const cL=lin(1.00,0.55,0.15),cR=lin(0.16,0.62,0.70);
-for(let v=0;v<V;v++){const t=Math.min(1,Math.max(-1,D.mean[3*v]/0.012))*0.5+0.5;   // 站姿 x>0 是這個人的左邊
-  col[3*v]=t*cL.r+(1-t)*cR.r;col[3*v+1]=t*cL.g+(1-t)*cR.g;col[3*v+2]=t*cL.b+(1-t)*cR.b;}
+let mir=1;                                                    // 1＝Regular（左腳在前，資料原本的樣子）、−1＝Goofy（右腳在前：整個畫面左右鏡像）
+const MIRM=new THREE.Matrix4().makeScale(-1,1,1);
+function paintBody(){                                         // 鏡像後原本的左半邊變成這個人的右半邊，顏色要跟著對調
+  for(let v=0;v<V;v++){let t=Math.min(1,Math.max(-1,D.mean[3*v]/0.012))*0.5+0.5;if(mir<0)t=1-t;   // 站姿 x>0 是這個人的左邊
+    col[3*v]=t*cL.r+(1-t)*cR.r;col[3*v+1]=t*cL.g+(1-t)*cR.g;col[3*v+2]=t*cL.b+(1-t)*cR.b;}
+}
+paintBody();
 const geo=new THREE.BufferGeometry();
 geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
 geo.setAttribute('color',new THREE.BufferAttribute(col,3));
@@ -270,13 +276,39 @@ if(EG){
   else $('uwr').innerHTML='<b>這支片</b>：'+EG.n+' 次換刃裡，Up 型 '+EG.up+' 次、Down 型 '+EG.down+' 次、起伏不明顯 '+EG.flat+' 次。判斷方式：換刃那一刻的腿，比前後 '+EG.win+' 秒的平均直 '+Math.round(EG.d*100)+' 個百分點以上算 Up，彎 '+Math.round(EG.d*100)+' 個百分點以上算 Down。只看腿的伸縮，板子上的壓力量不到。'+(EG.down?'':'這支片沒有 Down 型的實例，Down 只能看上面的示意動畫。')+'想看實例：按「下次換刃」，上排曲線在黃線那裡是高點就是 Up 型。';
 }
 let markG=null,markAll=[],lap=0;
+function setStance(m){                                        // Goofy＝把人、板子、雪面、軌跡、Fall Line 一起左右鏡像；量到的數字不變
+  mir=m<0?-1:1;body.scale.x=mir;ground.scale.x=mir;paintBody();geo.attributes.color.needsUpdate=true;
+  document.querySelectorAll('button[data-st]').forEach(b=>b.classList.toggle('on',+b.dataset.st===mir));
+  if(viewLock==='toe'||viewLock==='heel'){tween=null;Object.assign(cam,viewTarget(viewLock));}
+  shownF=-1;dirty=true;
+}
+if(STD){$('stBtns').style.display='';document.querySelectorAll('button[data-st]').forEach(b=>b.addEventListener('click',()=>{setStance(+b.dataset.st);canvas.focus();}));}
 
 // ---------------- 鏡頭：自己寫的環繞控制
 const HOME={tx:0,ty:M.cfg.lookH,tz:0,rad:EFF,az:0,pol:Math.acos((M.cfg.camH-M.cfg.lookH)/EFF)};
 const cam={...HOME};let tween=null,viewLock='back',dirty=true,flPh=null;      // flPh＝這一格 Fall Line 相對行進方向的角度（弧度），沒有就是 null
 const wrapPi=x=>x-2*Math.PI*Math.round(x/(2*Math.PI));
-const flAz=name=>(name==='flu'?Math.PI:0)-(flPh||0);                      // Fall Line 視角的鏡頭方位：往上看＝鏡頭在下坡那一側，往下看＝鏡頭在上坡那一側
+const flAz=name=>(name==='flu'?Math.PI:0)-mir*(flPh||0);                      // Fall Line 視角的鏡頭方位：往上看＝鏡頭在下坡那一側，往下看＝鏡頭在上坡那一側
+const FPV0=80,fpv={yaw:0,pitch:0,fov:FPV0};                 // 第一人稱：轉頭的偏移（弧度）和視野（度）
+const FPV_FWD=0.11,FPV_UP=0.03;                              // 鏡頭放在兩眼中間往前 11 公分、往上 3 公分（放在臉外面，才不會看到頭的內側）
+const _fq=new THREE.Quaternion(),_fo=new THREE.Quaternion(),_fe=new THREE.Euler(0,0,0,'YXZ'),_fp=new THREE.Vector3(),_fv=new THREE.Vector3(),_fh=new THREE.Vector3(),_fY=new THREE.Vector3(0,1,0);
+function setFov(f){if(camera.fov!==f){camera.fov=f;camera.updateProjectionMatrix();}}
+const fpvOn=()=>viewLock==='fpv'&&body.visible;
 function applyCam(){
+  if(fpvOn()){                                              // 站姿時臉朝 +Z、頭頂朝 +Y；關節的四元數＝相對站姿轉了多少
+    const dH=jd('head'),dL=jd('left_eye'),dR=jd('right_eye');
+    _fp.set((ps.bp[3*dL]+ps.bp[3*dR])/2,(ps.bp[3*dL+1]+ps.bp[3*dR+1])/2,(ps.bp[3*dL+2]+ps.bp[3*dR+2])/2);
+    _fq.set(ps.bq[4*dH],ps.bq[4*dH+1],ps.bq[4*dH+2],ps.bq[4*dH+3]).normalize();
+    // 左右轉頭時鏡頭繞著頭的關節轉（頭永遠在鏡頭後面，不會看到自己的臉）；上下看則在原地轉
+    _fh.set(ps.bp[3*dH],ps.bp[3*dH+1],ps.bp[3*dH+2]);
+    _fp.sub(_fh).applyQuaternion(_fo.copy(_fq).invert());_fp.y+=FPV_UP;_fp.z+=FPV_FWD;
+    _fp.applyAxisAngle(_fY,mir*fpv.yaw).applyQuaternion(_fq).add(_fh);
+    if(mir<0){_fp.x=-_fp.x;_fq.set(_fq.x,-_fq.y,-_fq.z,_fq.w);}
+    setFov(fpv.fov);camera.position.copy(_fp);
+    camera.quaternion.copy(_fq).multiply(_fo.setFromEuler(_fe.set(fpv.pitch,Math.PI+fpv.yaw,0)));
+    return;
+  }
+  setFov(FOV);
   const sp=Math.sin(cam.pol);
   camera.position.set(cam.tx+cam.rad*sp*Math.sin(cam.az),cam.ty+cam.rad*Math.cos(cam.pol),cam.tz+cam.rad*sp*Math.cos(cam.az));
   camera.lookAt(cam.tx,cam.ty,cam.tz);
@@ -286,7 +318,7 @@ function flyTo(to){
   tween={from,to:{...to,az:from.az+da},t:0,want:to.az};
 }
 const segNow=()=>{const i=D.segOf[Math.min(NF-1,Math.max(0,Math.floor(playhead)))];return i>=0?i:lastSi;};
-const toeSign=()=>SEGS[segNow()].lead==='右腳'?-1:1;   // 左腳在前時腳尖朝行進方向的右手邊
+const toeSign=()=>(SEGS[segNow()].lead==='右腳'?-1:1)*mir;   // 左腳在前時腳尖朝行進方向的右手邊
 const FLV={rad:7,pol:Math.acos(1.6/7)};                                     // Fall Line 視角：離人 7 公尺、比注視點高 1.6 公尺
 function viewTarget(name){
   const t={...HOME};
@@ -299,7 +331,14 @@ function viewTarget(name){
   return t;
 }
 function markView(){document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===viewLock));}
-function setView(name){viewLock=name==='reset'?'back':name;flyTo(viewTarget(viewLock));markView();}
+function setView(name){
+  const was=viewLock;viewLock=name==='reset'?'back':name;markView();dirty=true;
+  if(viewLock==='fpv'){tween=null;fpv.yaw=fpv.pitch=0;fpv.fov=FPV0;return;}
+  if(was==='fpv'){tween=null;Object.assign(cam,viewTarget(viewLock));return;}      // 離開第一人稱：直接切過去，不從舊位置飛
+  flyTo(viewTarget(viewLock));
+}
+const fpvLook=(dx,dy)=>{const k=fpv.fov*Math.PI/180/canvas.clientHeight;fpv.yaw=wrapPi(fpv.yaw+dx*k);fpv.pitch=Math.min(1.4,Math.max(-1.4,fpv.pitch+dy*k));dirty=true;};
+const fpvZoom=m=>{fpv.fov=Math.min(110,Math.max(30,fpv.fov*m));dirty=true;};
 document.querySelectorAll('#views button').forEach(b=>b.addEventListener('click',()=>{setView(b.dataset.v);canvas.focus();}));
 function userMoved(){tween=null;if(viewLock){viewLock=null;markView();}dirty=true;}
 const pts=new Map();let pinch=null;
@@ -311,6 +350,10 @@ function pan(dx,dy){
 }
 canvas.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;
   const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(fpvOn()){                                              // 第一人稱：拖曳＝轉頭看，雙指開合＝視野
+    if(pts.size===1)fpvLook(dx,dy);
+    else if(pts.size===2&&pinch){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(d>1&&pinch.d>1)fpvZoom(pinch.d/d);pinch={d,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2};}
+    return;}
   if(pts.size===1){
     if(e.buttons&2||e.shiftKey)pan(dx,dy);
     else{const k=2*Math.PI/canvas.clientHeight;cam.az-=dx*k;cam.pol=Math.min(1.9,Math.max(0.03,cam.pol-dy*k));}
@@ -320,9 +363,9 @@ canvas.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)ret
     pan(cx-pinch.cx,cy-pinch.cy);pinch={d,cx,cy};userMoved();}});
 const up=e=>{pts.delete(e.pointerId);pinch=null;if(!pts.size)canvas.classList.remove('drag');};
 canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
-canvas.addEventListener('wheel',e=>{e.preventDefault();cam.rad=Math.min(120,Math.max(0.5,cam.rad*Math.exp(e.deltaY*(e.ctrlKey?0.01:0.0012))));userMoved();},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(fpvOn()){fpvZoom(Math.exp(e.deltaY*(e.ctrlKey?0.01:0.0012)));return;}cam.rad=Math.min(120,Math.max(0.5,cam.rad*Math.exp(e.deltaY*(e.ctrlKey?0.01:0.0012))));userMoved();},{passive:false});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
-canvas.addEventListener('dblclick',()=>setView('reset'));
+canvas.addEventListener('dblclick',()=>setView(viewLock==='fpv'?'fpv':'reset'));
 
 // ---------------- 播放
 let playhead=CL.startFrame??160,playing=true,speed=1,loopShot=false,curSi=-1,lastSi=CL.startFrame!=null?Math.max(0,D.segOf[CL.startFrame]):8,shownF=-1,shownT=-1;
@@ -379,8 +422,8 @@ function show(){
     if(si!==curSi)setSeg(si);
     const s=SEGS[si];
     Core.evalPose(D,si,s.off+(f-s.f0),t,ps);
-    for(let d=0;d<M.nD;d++){_q.set(ps.bq[4*d],ps.bq[4*d+1],ps.bq[4*d+2],ps.bq[4*d+3]);_p.set(ps.bp[3*d],ps.bp[3*d+1],ps.bp[3*d+2]);bones[d].matrixWorld.compose(_p,_q,_one);}
-    board.quaternion.set(ps.board[0],ps.board[1],ps.board[2],ps.board[3]);
+    for(let d=0;d<M.nD;d++){_q.set(ps.bq[4*d],ps.bq[4*d+1],ps.bq[4*d+2],ps.bq[4*d+3]);_p.set(ps.bp[3*d],ps.bp[3*d+1],ps.bp[3*d+2]);bones[d].matrixWorld.compose(_p,_q,_one);if(mir<0)bones[d].matrixWorld.premultiply(MIRM);}
+    board.quaternion.set(ps.board[0],mir*ps.board[1],mir*ps.board[2],ps.board[3]);        // 鏡像（x 變號）後的轉動＝(x, −y, −z, w)
     let low=0;                                                    // 板子四個角裡最低的高度 → 參考地面貼著它
     for(const sx of [-1,1])for(const sy of [-1,1]){_v.set(sx*BL/2,sy*BW/2,-BT).applyQuaternion(board.quaternion);if(_v.y<low)low=_v.y;}
     ground.position.y=low;
@@ -413,7 +456,7 @@ function show(){
     if(STD)ccShow(s,k,k2,t);
     $('h5').textContent=s.vHow==='設定'?'速度 約 '+kmh+' 公里/時（設定值＝原片推算速度的中位數）':s.vHow==='推算'?'速度（推算）約 '+kmh+' 公里/時':'⚠ 這個'+SW+'推不出速度，軌跡只是示意（用 '+kmh+' 公里/時畫）';
     $('h1').textContent=STD?'標準動作（自動循環）　'+fmt(f)+'　第 '+f+' 格':SW+' '+(si+1)+'/'+SEGS.length+'　'+fmt(f)+'　第 '+f+' 格';
-    $('h2').textContent=STD?'前腳：'+s.lead+'（只用了原片左腳在前的片段）':'前腳（推定）：'+s.lead+(s.how==='看頭的朝向'?'':'（看不出來，先當左腳）');
+    $('h2').textContent=STD?(mir>0?'站姿 Regular｜前腳：左腳（只用了原片左腳在前的片段）':'站姿 Goofy｜前腳：右腳（把左腳在前的動作左右鏡像）'):'前腳（推定）：'+s.lead+(s.how==='看頭的朝向'?'':'（看不出來，先當左腳）');
     $('h3').textContent=warnOf(s)?'⚠ 這個'+SW+'對原片的誤差偏大，姿勢只能參考':'';
   }else{
     curSi=-1;$('h1').textContent=fmt(f)+'　第 '+f+' 格';$('h2').textContent='';$('h3').textContent='';$('h5').textContent='';
@@ -558,13 +601,13 @@ function tick(now){
     for(const n of ['tx','ty','tz','rad','az','pol'])cam[n]=a[n]+(b[n]-a[n])*k;
     if(tween.t>=1)tween=null;dirty=true;}
   if(uwOpen)drawUW(uwT==null?now:uwT);
-  if(dirty){const fs=Math.min(4,Math.max(1,cam.rad/9));flG.scale.set(fs,1,fs);
-    if(markG){const ms=Math.min(3,Math.max(1,cam.rad/12));for(const m of markAll)for(const o of m.children)o.scale.set(ms,1,ms);}
-    applyCam();$('h4').textContent='鏡頭距離 '+cam.rad.toFixed(1)+' 公尺';renderer.render(scene,camera);dirty=false;}
+  if(dirty){const fp=fpvOn(),rr=fp?5:cam.rad,fs=Math.min(4,Math.max(1,rr/9));flG.scale.set(fs,1,fs);
+    if(markG){const ms=Math.min(3,Math.max(1,rr/12));for(const m of markAll)for(const o of m.children)o.scale.set(ms,1,ms);}
+    applyCam();$('h4').textContent=fp?'第一人稱｜視野 '+Math.round(fpv.fov)+'°　拖曳＝轉頭看　滾輪＝視野　點兩下＝看回正前方':'鏡頭距離 '+cam.rad.toFixed(1)+' 公尺';renderer.render(scene,camera);dirty=false;}
   requestAnimationFrame(tick);
 }
 applyCam();$('load').style.display='none';
-window.__viewer={get lap(){return lap;},get playhead(){return playhead;},get ccr(){return CCR;},ccOf,trail2,get markAll(){return markAll;},get playing(){return playing;},get frame(){return Math.floor(playhead);},seek(f){playhead=f;shownT=-1;},setPlaying,setView,cam,world,snow,trail,pathOf,fl:flG,get flAngle(){return flAng;},get flPh(){return flPh;},get viewLock(){return viewLock;},camera,EV,edgeAt,setUW,jumpE,get marks(){return markG;},segs:SEGS,set uwT(v){uwT=v;}};   // 檢查用
+window.__viewer={get lap(){return lap;},get playhead(){return playhead;},get ccr(){return CCR;},ccOf,trail2,get markAll(){return markAll;},get playing(){return playing;},get frame(){return Math.floor(playhead);},seek(f){playhead=f;shownT=-1;},setPlaying,setView,cam,world,snow,trail,pathOf,fl:flG,get flAngle(){return flAng;},get flPh(){return flPh;},get viewLock(){return viewLock;},camera,get mir(){return mir;},setStance,fpv,body,board,ground,ps,jd,EV,edgeAt,setUW,jumpE,get marks(){return markG;},segs:SEGS,set uwT(v){uwT=v;}};   // 檢查用
 requestAnimationFrame(tick);
 }catch(e){console.error(e);$('load').style.display='flex';$('load').innerHTML='載入失敗：'+String(e&&e.message||e).replace(/</g,'&lt;');}
 </script>
