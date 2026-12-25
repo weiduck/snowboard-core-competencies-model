@@ -1,0 +1,79 @@
+{
+ "lead": "左腳",
+ "K": 4,
+ "ext": 25,
+ "nCyc": 6,
+ "frames": 780,
+ "cycleFrames": 130,
+ "halfFrames": 64.9,
+ "halves": [
+  55.1,
+  68.6,
+  64.9,
+  63.7,
+  68.0
+ ],
+ "fps": 25.0,
+ "used": [
+  {
+   "f0": 430,
+   "n": 98,
+   "events": 1,
+   "v": 6.25,
+   "vHow": "推算"
+  },
+  {
+   "f0": 528,
+   "n": 51,
+   "events": 1,
+   "v": 6.25,
+   "vHow": "假設"
+  },
+  {
+   "f0": 652,
+   "n": 170,
+   "events": 3,
+   "v": 5.32,
+   "vHow": "推算"
+  },
+  {
+   "f0": 917,
+   "n": 228,
+   "events": 4,
+   "v": 4.65,
+   "vHow": "推算"
+  }
+ ],
+ "nFit": 489,
+ "v": 5.32,
+ "flDir": [
+  0.0,
+  0.0,
+  -1.0
+ ],
+ "headingAmpDeg": 73.4,
+ "headingBiasDeg": 12.7,
+ "rootErrDeg": [
+  6.5,
+  16.8
+ ],
+ "jointErrDegMedian": 0.8,
+ "rollDeg": [
+  -29.4,
+  41.0
+ ],
+ "stanceCm": 41.8,
+ "stanceBeforeCm": [
+  31.7,
+  48.2
+ ],
+ "pitchBeforeDeg": [
+  -4.4,
+  6.0
+ ],
+ "extPct": [
+  74,
+  92
+ ],
+ "shapeFromF0": 917
+}
