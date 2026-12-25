@@ -64,7 +64,7 @@ button.big{min-width:64px;font-weight:600}
     <div class="dim" id="h4"></div>
   </div>
   <div id="rcol"><div id="views" class="card">
-    <button data-v="back" class="on">後方</button><button data-v="front">前方</button><button data-v="toe">腳尖側</button><button data-v="heel">腳跟側</button><button data-v="top">上方</button><button data-v="sky" title="從高空往下看整條軌跡。Fall Line 固定朝畫面上方（下坡在上），滑手往畫面上方滑">高空看軌跡</button><button data-v="flu" class="flv" title="鏡頭在下坡，沿 Fall Line 往上坡看：滑手朝你滑下來">Fall Line 往上看</button><button data-v="fld" class="flv" title="鏡頭在上坡，沿 Fall Line 往下坡看：滑手背對你滑下去">Fall Line 往下看</button><button data-v="fpv" title="第一人稱：鏡頭放在眼睛前面，跟著頭一起轉。拖曳＝轉頭看四周、滾輪／雙指開合＝視野大小、點兩下＝看回正前方">第一人稱 FPV</button><button data-v="reset">重設</button>
+    <button data-v="back" class="on">後方</button><button data-v="front">前方</button><button data-v="toe">腳尖側</button><button data-v="heel">腳跟側</button><button data-v="top">上方</button><button data-v="sky" title="從高空往下看整條軌跡。Fall Line 固定朝畫面上方：下坡在上，滑手往畫面上方滑，滑過的軌跡在下面">高空｜Fall Line 朝上</button><button data-v="skyd" class="flv" title="從高空往下看整條軌跡。Fall Line 固定朝畫面下方：下坡在下，滑手往畫面下方滑，滑過的軌跡在上面">高空｜Fall Line 朝下</button><button data-v="flu" class="flv" title="鏡頭在下坡，沿 Fall Line 往上坡看：滑手朝你滑下來">Fall Line 往上看</button><button data-v="fld" class="flv" title="鏡頭在上坡，沿 Fall Line 往下坡看：滑手背對你滑下去">Fall Line 往下看</button><button data-v="fpv" title="第一人稱：鏡頭放在眼睛前面，跟著頭一起轉。拖曳＝轉頭看四周、滾輪／雙指開合＝視野大小、點兩下＝看回正前方">第一人稱 FPV</button><button data-v="reset">重設</button>
   </div><div id="cc" class="card"></div></div>
   <div id="gap">這一格原片沒有抓到人</div>
   <div id="ecb"></div>
@@ -288,9 +288,11 @@ if(STD){$('stBtns').style.display='';document.querySelectorAll('button[data-st]'
 const HOME={tx:0,ty:M.cfg.lookH,tz:0,rad:EFF,az:0,pol:Math.acos((M.cfg.camH-M.cfg.lookH)/EFF)};
 const cam={...HOME};let tween=null,viewLock='back',dirty=true,flPh=null;      // flPh＝這一格 Fall Line 相對行進方向的角度（弧度），沒有就是 null
 const wrapPi=x=>x-2*Math.PI*Math.round(x/(2*Math.PI));
-const flAz=name=>(name==='flu'?Math.PI:0)-mir*(flPh||0);                      // Fall Line 視角的鏡頭方位：往上看＝鏡頭在下坡那一側，往下看和高空＝鏡頭在上坡那一側
-const flLock=v=>v==='flu'||v==='fld'||v==='sky';                              // 這三個視角的鏡頭方位每一格跟著 Fall Line 更新
-const SKY_OFF=8;                                                              // 高空：注視點放在滑手的上坡方 8 公尺，人在畫面上方，下面留給滑過的軌跡
+const flAz=name=>((name==='flu'||name==='skyd')?Math.PI:0)-mir*(flPh||0);     // Fall Line 視角的鏡頭方位：往上看、高空朝下＝鏡頭在下坡那一側；往下看、高空朝上＝鏡頭在上坡那一側
+const isSky=v=>v==='sky'||v==='skyd';                                         // 高空兩個視角：sky＝Fall Line 朝畫面上方，skyd＝朝畫面下方
+const flLock=v=>v==='flu'||v==='fld'||isSky(v);                               // 這四個視角的鏡頭方位每一格跟著 Fall Line 更新
+const SKY_OFF=8;                                                              // 高空：注視點放在滑手的上坡方 8 公尺，畫面另一半留給滑過的軌跡（朝上：人在上半；朝下：人在下半）
+const skyOff=v=>v==='skyd'?-5.5:SKY_OFF;                                      // 鏡頭在下坡側（skyd）時，上坡方＝鏡頭方位的反方向；朝下時只偏 5.5 公尺，滑手才不會被畫面下方的換刃提示蓋住
 const FPV0=80,fpv={yaw:0,pitch:0,fov:FPV0};                 // 第一人稱：轉頭的偏移（弧度）和視野（度）
 const FPV_FWD=0.11,FPV_UP=0.03;                              // 鏡頭放在兩眼中間往前 11 公分、往上 3 公分（放在臉外面，才不會看到頭的內側）
 const _fq=new THREE.Quaternion(),_fo=new THREE.Quaternion(),_fe=new THREE.Euler(0,0,0,'YXZ'),_fp=new THREE.Vector3(),_fv=new THREE.Vector3(),_fh=new THREE.Vector3(),_fY=new THREE.Vector3(0,1,0);
@@ -328,7 +330,7 @@ function viewTarget(name){
   else if(name==='toe')t.az=toeSign()*Math.PI/2;
   else if(name==='heel')t.az=-toeSign()*Math.PI/2;
   else if(name==='top'){t.pol=0.03;t.rad=6.5;}
-  else if(name==='sky'){t.pol=0.03;t.rad=42;t.az=flAz(name);t.tx=SKY_OFF*Math.sin(t.az);t.tz=SKY_OFF*Math.cos(t.az);}   // Fall Line 固定朝畫面上方（下坡在上）；沒有 Fall Line 資料時就是行進方向朝上
+  else if(isSky(name)){t.pol=0.03;t.rad=42;t.az=flAz(name);t.tx=skyOff(name)*Math.sin(t.az);t.tz=skyOff(name)*Math.cos(t.az);}   // Fall Line 固定朝畫面上方或下方；沒有 Fall Line 資料時就是行進方向朝上或朝下
   else if(name==='flu'||name==='fld'){t.az=flAz(name);t.rad=FLV.rad;t.pol=FLV.pol;}   // 沿 Fall Line 看；方位之後每一格跟著 Fall Line 更新
   return t;
 }
@@ -595,10 +597,10 @@ function tick(now){
   }
   show();
   if(flLock(viewLock)&&flPh!=null){          // Fall Line 視角和高空：滑手轉彎時鏡頭不跟著轉，一直對準 Fall Line
-    const want=flAz(viewLock),sky=viewLock==='sky';
-    if(tween){tween.to.az+=wrapPi(want-tween.want);tween.want=want;if(sky){tween.to.tx=SKY_OFF*Math.sin(want);tween.to.tz=SKY_OFF*Math.cos(want);}}
+    const want=flAz(viewLock),sky=isSky(viewLock),so=skyOff(viewLock);
+    if(tween){tween.to.az+=wrapPi(want-tween.want);tween.want=want;if(sky){tween.to.tx=so*Math.sin(want);tween.to.tz=so*Math.cos(want);}}
     else{const d=wrapPi(want-cam.az);if(d!==0){cam.az+=d;dirty=true;}
-      if(sky){const x=SKY_OFF*Math.sin(cam.az),z=SKY_OFF*Math.cos(cam.az);if(x!==cam.tx||z!==cam.tz){cam.tx=x;cam.tz=z;dirty=true;}}}
+      if(sky){const x=so*Math.sin(cam.az),z=so*Math.cos(cam.az);if(x!==cam.tx||z!==cam.tz){cam.tx=x;cam.tz=z;dirty=true;}}}
   }
   if(tween){tween.t=Math.min(1,tween.t+dt/0.35);const k=tween.t*tween.t*(3-2*tween.t),a=tween.from,b=tween.to;
     for(const n of ['tx','ty','tz','rad','az','pol'])cam[n]=a[n]+(b[n]-a[n])*k;
