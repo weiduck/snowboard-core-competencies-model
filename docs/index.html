@@ -65,6 +65,42 @@ button.big{min-width:64px;font-weight:600}
 #ccB.sm .bnote .x{display:none}
 @media (max-width:700px){#rcol.bn{max-width:48%}#ccB{width:min(288px,calc(48vw - 24px))}}
 @media (max-width:560px){#rcol.bn{max-width:46%}#ccB{width:auto}#ccB .bs,#ccB .wide{display:none}#ccB .br{grid-template-columns:auto 1fr;height:auto;padding-left:0}#ccB .bh{flex-wrap:wrap;white-space:normal}}
+#ccC{display:none;width:min(288px,calc(40vw - 24px));--ph:0}
+#ccC .bh{display:flex;justify-content:space-between;align-items:baseline;gap:6px;white-space:nowrap}
+#ccC .bh.g{margin-top:3px}
+#ccC .br{display:grid;grid-template-columns:54px 1fr 84px;align-items:center;column-gap:6px;height:21px;padding-left:6px}
+#ccC .bs{position:relative;height:20px}
+#ccC .bs canvas{display:block;width:100%;height:100%;border-radius:3px}
+#ccC .bs i{position:absolute;top:0;bottom:0;width:1.5px;margin-left:-0.75px;background:#14202c;left:calc(22px + (100% - 22px)*var(--ph))}
+#ccC .bv{text-align:right;font-weight:700;color:#1f5f8f;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ccC .bv .f{color:var(--cfd)}
+#ccC .bv .b{color:var(--cbd)}
+#ccC .bnote{font-size:10.5px;line-height:1.4;margin-top:4px}
+#ccC.sm .br{height:18px}
+#ccC.sm .bs{height:17px}
+#ccC.sm .bh.g{margin-top:1px}
+#ccC.sm .bnote .x{display:none}
+@media (max-width:700px){#rcol.bn{max-width:48%}#ccC{width:min(288px,calc(48vw - 24px))}}
+@media (max-width:560px){#rcol.bn{max-width:46%}#ccC{width:auto}#ccC .bs,#ccC .wide{display:none}#ccC .br{grid-template-columns:auto 1fr;height:auto;padding-left:0}#ccC .bh{flex-wrap:wrap;white-space:normal}}
+#ccC .br{grid-template-columns:54px 1fr 58px}
+#ccC .br.g{margin-top:4px}
+#ccC .bs i{left:calc(100%*var(--ph))}
+#ccC .lv{display:inline-block;box-sizing:border-box;width:25px;text-align:center;border-radius:4px;margin-left:3px;font-size:11px;line-height:16px;font-weight:700;border-left:4px solid var(--cf);background:#eef2f6;color:#51606f}
+#ccC .lv.b{border-left-color:var(--cb)}
+#ccC .lv.h,#lb2 span.h{background:#c62828;color:#fff}
+#ccC .lv.m,#lb2 span.m{background:#ffcc80;color:#4a2c00}
+#ccC .lv.z{background:transparent;color:#a9b4c0}
+#ccC .ms{font-size:11.5px;line-height:1.5;margin-top:4px;padding:2px 6px;border-radius:6px;border-left:3px solid transparent;color:#51606f}
+#ccC .ms b{font-size:11.5px}
+#ccC .ms.on{color:#17212c}
+#ccC #msT.on{background:rgba(126,87,194,.16);border-left-color:#7e57c2}
+#ccC #msH.on{background:rgba(67,160,71,.16);border-left-color:#43a047}
+#ccC.sm .ms{line-height:1.35;margin-top:2px}
+#lb2{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none}
+#lb2 span{position:absolute;left:0;top:0;white-space:nowrap;font-size:11px;font-weight:700;line-height:1;padding:3px 5px;border-radius:6px;background:rgba(255,255,255,.92);border:1px solid rgba(34,48,63,.25);border-left:6px solid var(--cf);color:#17212c}
+#lb2 span.b{border-left-color:var(--cb)}
+#lb2 span.z{font-weight:400;color:#6b7a8c;background:rgba(255,255,255,.7)}
+@media (max-width:560px){#ccC .br{grid-template-columns:auto 1fr}#ccC .ms{padding:2px 3px}}
 </style>
 </head>
 <body>
@@ -72,6 +108,7 @@ button.big{min-width:64px;font-weight:600}
  <div id="stage">
   <canvas id="c" tabindex="0"></canvas>
   <div id="lb"></div>
+  <div id="lb2"></div>
   <div id="hud" class="card">
     <div class="dim" id="h0" style="display:none"></div>
     <div><b id="h1">—</b></div>
@@ -88,7 +125,7 @@ button.big{min-width:64px;font-weight:600}
   </div>
   <div id="rcol"><div id="views" class="card">
     <button data-v="back" class="on">後方</button><button data-v="front">前方</button><button data-v="toe">腳尖側</button><button data-v="heel">腳跟側</button><button data-v="top">上方</button><button data-v="sky" title="從高空往下看整條軌跡。Fall Line 固定朝畫面上方：下坡在上，滑手往畫面上方滑，滑過的軌跡在下面">高空｜Fall Line 朝上</button><button data-v="skyd" class="flv" title="從高空往下看整條軌跡。Fall Line 固定朝畫面下方：下坡在下，滑手往畫面下方滑，滑過的軌跡在上面">高空｜Fall Line 朝下</button><button data-v="flu" class="flv" title="鏡頭在下坡，沿 Fall Line 往上坡看：滑手朝你滑下來">Fall Line 往上看</button><button data-v="fld" class="flv" title="鏡頭在上坡，沿 Fall Line 往下坡看：滑手背對你滑下去">Fall Line 往下看</button><button data-v="fpv" title="第一人稱：鏡頭放在眼睛前面，跟著頭一起轉。拖曳＝轉頭看四周、滾輪／雙指開合＝視野大小、點兩下＝看回正前方">第一人稱 FPV</button><button data-v="reset">重設</button>
-  </div><div id="cc" class="card"><div id="ccA"></div><div id="ccB"></div></div></div>
+  </div><div id="cc" class="card"><div id="ccA"></div><div id="ccB"></div><div id="ccC"></div></div></div>
   <div id="gap">這一格原片沒有抓到人</div>
   <div id="ecb"></div>
   <div id="uw" class="card">
@@ -113,7 +150,7 @@ button.big{min-width:64px;font-weight:600}
       <button id="loop">重播這個鏡頭</button>
       <span id="egBtns" class="row" style="display:none"><span class="sep"></span><button id="prevE">◀ 上次換刃</button><button id="nextE">下次換刃 ▶</button><button id="uwb">Up／Down 說明</button></span>
       <span id="stBtns" class="row" style="display:none"><span class="sep"></span><span>站姿</span><button data-st="1" class="on" title="Regular＝左腳在前">Regular</button><button data-st="-1" title="Goofy＝右腳在前（把同一套動作左右鏡像）">Goofy</button></span>
-      <span id="bnBtns" class="row" style="display:none"><span class="sep"></span><button id="bnb" title="把人體變半透明、畫出骨架，並顯示髖、膝、踝、腰的角度（從模型骨架算的，不是感測器量的）">骨架與關節角度</button></span>
+      <span id="bnBtns" class="row" style="display:none"><span class="sep"></span><button id="bnb" title="把人體變半透明、畫出骨架，並顯示髖、膝、踝、腰的角度（從模型骨架算的，不是感測器量的）">骨架與關節角度</button><button id="mub" title="把人體變半透明，顯示這個動作裡腿部哪幾條肌肉在用力、用多大力（用肌肉模型推算的，不是肌電量的）">肌肉出力（推算）</button></span>
     </div>
     <canvas id="tl"></canvas>
     <div id="help">拖曳＝轉視角　滾輪／雙指開合＝拉遠近　右鍵或 Shift＋拖曳＝平移　空白鍵＝播放／暫停　← →＝逐格　時間軸：青＝有人體、橘＝誤差偏大、灰＝沒抓到人</div>
@@ -125,6 +162,7 @@ button.big{min-width:64px;font-weight:600}
 <script src="data_mesh.js"></script>
 <script src="core.js"></script>
 <script src="angles.js"></script>
+<script src="muscles.js"></script>
 <script type="module">
 const $=id=>document.getElementById(id);
 try{
@@ -610,7 +648,7 @@ document.querySelectorAll('button').forEach(b=>b.addEventListener('keydown',e=>{
 // ---------------- 骨架與關節角度（標準模型、左腳在前的資料才有）
 // 開啟時：人體變半透明、裡面畫出骨架，關節旁邊標角度；右上的卡換成「每項核心能力下面有哪些骨頭在動」。
 // 角度由 angles.js 從骨架姿勢算出（0°＝直立站姿），是模型骨架的角度，不是感測器量的。
-const GA=window.GNMAngles,BN={ok:false,on:false,want:!!window.BONES_ON||/bones/.test(location.hash+location.search),a:{},ix:null,rows:[],lbs:[],cyc:null,side:1,lbOn:false,st:0};
+const GA=window.GNMAngles,BN={ok:false,on:false,want:!!window.BONES_ON||/bones/.test(location.hash+location.search),a:{},ix:null,rows:[],lbs:[],cyc:null,side:1,lbOn:false,st:0,mode:0};   // mode：0 關、1 骨架與關節角度、2 肌肉出力（兩種都會把人體變半透明、畫出骨架）
 const BCO=['#ff8c26','#299eb3'],BCD=['#d96a00','#1d7f92'];           // 身體兩側的顏色（亮的／寫字用的深色）：[左半身, 右半身]
 const legCol=(front,dark)=>(dark?BCD:BCO)[(front?0:1)^(mir<0?1:0)];  // 資料裡前腳＝左腳；Goofy 鏡像後前腳變成右腳，顏色跟著換
 const matSolid=body.material;
@@ -677,8 +715,9 @@ function bnInit(si){                                          // 取樣一圈（
   $('lb').innerHTML=BLB.map(l=>'<span class="'+(l[3]>0?'f':l[3]<0?'b':'')+'"></span>').join('');
   const ls=$('lb').children;BN.lbs=BLB.map((l,i)=>({j:BN.ix[l[0]],name:l[1],v:l[2],leg:l[3],el:ls[i],last:'',vis:true}));
   BN.ok=true;$('bnBtns').style.display='';
-  $('bnb').addEventListener('click',()=>{setBones(!BN.on);canvas.focus();});
-  if(BN.want)setBones(true);
+  $('bnb').addEventListener('click',()=>{setMode(BN.mode===1?0:1);canvas.focus();});
+  muInit();
+  if(MU.want&&MU.ok)setMode(2);else if(BN.want)setMode(1);
 }
 function drawSparks(){                                        // 小曲線（不會動的部分）：底色＝用哪一刃、線＝一圈的變化、左邊小字＝最大和最小
   if(!BN.cyc)return;
@@ -696,29 +735,103 @@ function drawSparks(){                                        // 小曲線（不
 function bnPaint(){                                           // 前腳、後腳的顏色（跟著站姿換）
   const st=$('app').style;st.setProperty('--cf',legCol(true,false));st.setProperty('--cb',legCol(false,false));st.setProperty('--cfd',legCol(true,true));st.setProperty('--cbd',legCol(false,true));
   matJF.color.set(legCol(true,false));matJB.color.set(legCol(false,false));
-  if(BN.on)drawSparks();
+  if(BN.mode===1)drawSparks();if(BN.mode===2)muSparks();
 }
 function bnFit(){                                             // 畫面不夠高：先收成精簡版，再等比縮小；還是放不下就整張收起來
-  const c=$('cc'),b=$('ccB');c.style.transform='';c.style.visibility='';b.classList.remove('sm');
+  const c=$('cc'),b=$(BN.mode===2?'ccC':'ccB');c.style.transform='';c.style.visibility='';$('ccB').classList.remove('sm');$('ccC').classList.remove('sm');
   if(!BN.on)return;
   const room=app.clientHeight-24-$('views').offsetHeight;
   if(room<c.offsetHeight*0.8)b.classList.add('sm');           // 精簡版：每列矮一點、說明只留「不是量的」和「不是官方量法」兩句
   const sc=room/c.offsetHeight;
   if(sc<0.6){c.style.visibility='hidden';return;}             // 例如手機直放：卡收起來，角度看人身上的標籤
   c.style.transformOrigin='top right';if(sc<0.995)c.style.transform='scale('+sc.toFixed(3)+')';
-  drawSparks();
+  if(BN.mode===2)muSparks();else drawSparks();
 }
-function setBones(o){
-  if(!BN.ok){BN.want=!!o;return;}
-  BN.on=!!o;$('bnb').classList.toggle('on',BN.on);
+function setMode(m){
+  if(!BN.ok){BN.want=m===1;MU.want=m===2;return;}
+  if(m===2&&!MU.ok)m=0;
+  BN.mode=m;BN.on=m>0;$('bnb').classList.toggle('on',m===1);$('mub').classList.toggle('on',m===2);
   body.material=BN.on?matGhost:matSolid;body.renderOrder=BN.on?5:0;
-  $('ccA').style.display=BN.on?'none':'';$('ccB').style.display=BN.on?'block':'none';$('rcol').classList.toggle('bn',BN.on);
+  $('ccA').style.display=BN.on?'none':'';$('ccB').style.display=m===1?'block':'none';$('ccC').style.display=m===2?'block':'none';$('rcol').classList.toggle('bn',BN.on);
   bnPaint();bnFit();shownF=-1;dirty=true;
+}
+function setBones(o){setMode(o?1:0);}
+// ---------------- 肌肉誰在出力（標準模型才有）
+// 資料在 muscles.js：把這一圈動作套到肌肉模型（Rajagopal 2016，腿部 80 條肌肉），用逆向動力學和靜態最佳化推算每條肌肉用到自己最大力氣的幾成。
+// 是推算，不是肌電量的；雪面受力也是從姿勢和身體起伏推的。等級門檻（5%、15%、30%）是本頁定的。
+const MD=window.MUS,MU={ok:false,want:!!window.MUS_ON||/muscles/.test(location.hash+location.search),rows:[],lbs:[],lbOn:false};
+const LVN=['—','低','中','高'],LVC=['z','l','m','h'];
+const muLv=v=>v>=MD.thr[2]?3:v>=MD.thr[1]?2:v>=MD.thr[0]?1:0;
+function muAt(a,kf){let x=(kf-MD.k0)%MD.P;if(x<0)x+=MD.P;const i=Math.floor(x),t=x-i;return a[i]+(a[(i+1)%MD.P]-a[i])*t;}   // 第 kf 格的值（一圈接一圈）
+function muInit(){
+  if(!MD||!BN.cyc)return;
+  const S=MD.sum,li=a=>a.filter(x=>x[1]).map(x=>x[0]+' <b>'+x[1]+'</b>').join('・')||'都很低';
+  let html='<div class="bh"><b>肌肉誰在出力（推算）</b><span><span class="sw" style="background:var(--cf)"></span>前腳 <span class="sw" style="background:var(--cb)"></span>後腳</span></div>',g='';
+  MD.rows.forEach((r,i)=>{html+='<div class="br'+(g&&r.g!==g?' g':'')+'" title="'+r.g+'"><span>'+r.n+'</span><span class="bs"><canvas></canvas><i></i></span><span class="bv"><span class="lv" id="mf'+i+'"></span><span class="lv b" id="mb'+i+'"></span></span></div>';g=r.g;});
+  html+='<div class="ms" id="msT"><b>前刃彎最用力</b>（整個彎平均）<br>前腳　'+li(S.toef)+'<br>後腳　'+li(S.toeb)+'</div><div class="ms" id="msH"><b>後刃彎最用力</b><br>前腳　'+li(S.heelf)+'<br>後腳　'+li(S.heelb)+'</div>';
+  html+='<div class="dim bnote">用肌肉模型從這個動作推算，<b>不是肌電量的</b>。高＝用到那條肌肉最大力氣的 30% 以上、中＝15–30%、低＝5–15%（門檻是本頁定的）。<span class="wide x"><br>小圖＝一圈的變化（紫底前刃、綠底後刃），淡色帶＝換 '+MD.n_var+' 組假設算出來的範圍，虛線＝「高」的門檻，直線＝現在。</span><br>「哪幾條在用力」換假設都差不多；<b>「前腳、後腳誰比較重」最不確定</b>（重心前後差 5–10 公分就會變）。<span class="x"><br>小腿最粗：影片看不到雪靴裡的腳，雪靴幫多少忙是假設。只算腿部，上半身沒有。</span></div>';
+  $('ccC').innerHTML=html;
+  const cvs=$('ccC').querySelectorAll('canvas');
+  MU.rows=MD.rows.map((r,i)=>({...r,cv:cvs[i],ef:$('mf'+i),eb:$('mb'+i),lf:-1,lb:-1,vf:0,vb:0}));
+  const seg=n=>MD.rows.map((r,i)=>r.g===n?i:-1).filter(i=>i>=0),th=[...seg('大腿前側'),...seg('臀與大腿後側')].filter(i=>MD.rows[i].n!=='臀大肌'),sh=seg('小腿'),ix=BN.ix;
+  $('lb2').innerHTML='<span></span><span></span><span></span><span></span>';
+  const ls=$('lb2').children;                                 // 腿上的四個標籤：前腳大腿、前腳小腿、後腳大腿、後腳小腿，各寫這一刻最用力的那一條
+  MU.lbs=[[ix.hipL,ix.kneeL,1,th,'大腿'],[ix.kneeL,ix.footL,1,sh,'小腿'],[ix.hipR,ix.kneeR,-1,th,'大腿'],[ix.kneeR,ix.footR,-1,sh,'小腿']].map((l,i)=>({a:l[0],b:l[1],leg:l[2],rows:l[3],seg:l[4],el:ls[i],tx:'',lv:0,last:'',vis:true}));
+  MU.ok=true;
+  $('mub').addEventListener('click',()=>{setMode(BN.mode===2?0:2);canvas.focus();});
+}
+function muSparks(){                                          // 小曲線：底色＝用哪一刃、淡色帶＝換假設的範圍、線＝基準值；縱軸 0–100%（每條肌肉一樣，才能互相比）
+  if(!MU.ok)return;
+  const {k0,P,spans}=BN.cyc,r=Math.min(window.devicePixelRatio||1,2);
+  for(const row of MU.rows){const c=row.cv,w=c.clientWidth,h=c.clientHeight;if(!w||!h)continue;
+    c.width=Math.round(w*r);c.height=Math.round(h*r);const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
+    const Y=v=>h-1.5-Math.min(1,v)*(h-3);
+    for(const [a,b,st] of spans){g.fillStyle=st>0?'rgba(126,87,194,.24)':'rgba(67,160,71,.24)';g.fillRect(w*a,0,w*(b-a),h);}
+    g.strokeStyle='rgba(34,48,63,.4)';g.lineWidth=1;g.setLineDash([2,2]);g.beginPath();g.moveTo(0,Y(MD.thr[2]));g.lineTo(w,Y(MD.thr[2]));g.stroke();g.setLineDash([]);
+    ['f','b'].forEach((kk,si)=>{const col=legCol(si===0,true);
+      g.beginPath();for(let i=0;i<=P;i++)g.lineTo(w*i/P,Y(muAt(row[kk+'hi'],k0+i)));for(let i=P;i>=0;i--)g.lineTo(w*i/P,Y(muAt(row[kk+'lo'],k0+i)));g.closePath();g.globalAlpha=0.22;g.fillStyle=col;g.fill();g.globalAlpha=1;
+      g.beginPath();for(let i=0;i<=P;i++){const x=w*i/P,y=Y(muAt(row[kk],k0+i));if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.strokeStyle=col;g.lineWidth=1.6;g.lineJoin='round';g.stroke();});
+  }
+}
+function muFrame(s,k,t){                                      // 每一格：卡上的等級色塊、現在是哪個彎、腿上標籤要寫什麼
+  const c=BN.cyc,kf=k+t;let ph=((kf-c.k0)/c.P)%1;if(ph<0)ph+=1;
+  $('ccC').style.setProperty('--ph',ph.toFixed(4));
+  BN.st=edgeAt(s,kf);$('msT').classList.toggle('on',BN.st>0);$('msH').classList.toggle('on',BN.st<0);
+  for(const r of MU.rows){r.vf=muAt(r.f,kf);r.vb=muAt(r.b,kf);const a=muLv(r.vf),b=muLv(r.vb);
+    if(a!==r.lf){r.lf=a;r.ef.textContent=LVN[a];r.ef.className='lv '+LVC[a];}
+    if(b!==r.lb){r.lb=b;r.eb.textContent=LVN[b];r.eb.className='lv b '+LVC[b];}}
+  for(const l of MU.lbs){let bi=l.rows[0],bv=-1;for(const i of l.rows){const v=l.leg>0?MU.rows[i].vf:MU.rows[i].vb;if(v>bv){bv=v;bi=i;}}
+    l.lv=muLv(bv);l.tx=l.lv?MU.rows[bi].n+' '+LVN[l.lv]:l.seg+' 幾乎沒出力';}
+}
+function muLabels(){                                          // 畫完 3D 之後：把四個標籤擺到大腿、小腿中段旁邊（擺法和關節角度的標籤一樣）
+  const L=$('lb2');
+  if(BN.mode!==2||!body.visible||fpvOn()){if(MU.lbOn){L.style.display='none';MU.lbOn=false;}return;}
+  const W=canvas.clientWidth,H=canvas.clientHeight,P=ps.P,ix=BN.ix,o=[0,0,0];
+  const pr=(a,b)=>{_v.set(mir*(P[3*a]+P[3*b])/2,(P[3*a+1]+P[3*b+1])/2,(P[3*a+2]+P[3*b+2])/2).project(camera);o[0]=(_v.x*0.5+0.5)*W;o[1]=(0.5-_v.y*0.5)*H;o[2]=_v.z;return o;};
+  _v.set(mir*P[3*ix.hipL],P[3*ix.hipL+1],P[3*ix.hipL+2]);
+  const ppm=H/(2*Math.tan(camera.fov*Math.PI/360)*camera.position.distanceTo(_v));
+  let x=pr(ix.hipL,ix.hipL),hz=x[2],sum=x[0];sum+=pr(ix.footL,ix.footL)[0]+pr(ix.kneeL,ix.kneeL)[0];
+  sum-=pr(ix.hipR,ix.hipR)[0]+pr(ix.kneeR,ix.kneeR)[0]+pr(ix.footR,ix.footR)[0];
+  if(!(ppm>=80)||hz<=-1||hz>=1){if(MU.lbOn){L.style.display='none';MU.lbOn=false;}return;}
+  if(sum>30)BN.side=1;else if(sum<-30)BN.side=-1;
+  if(!MU.lbOn){L.style.display='block';MU.lbOn=true;for(const l of MU.lbs){l.sd=null;l.last='';}}
+  for(const l of MU.lbs){const p=pr(l.a,l.b),ok=p[2]>-1&&p[2]<1;
+    if(ok!==l.vis){l.vis=ok;l.el.style.display=ok?'':'none';l.last='';l.sd=null;}
+    if(!ok)continue;
+    if(l.tx!==l.last){l.last=l.tx;l.el.textContent=l.tx;l.el.className=(l.leg>0?'':'b ')+LVC[l.lv];l.w=l.el.offsetWidth;}
+    l.y=p[1];l.x0=l.leg*BN.side>0?p[0]+18:p[0]-18-l.w;}
+  const put=[];
+  for(const l of MU.lbs.filter(l=>l.vis).sort((a,b)=>a.y-b.y)){let y=l.y;
+    for(let it=0;it<4;it++){let hit=false;for(const q of put)if(l.x0<q.x0+q.w+3&&q.x0<l.x0+l.w+3&&Math.abs(y-q.yy)<21){y=q.yy+21;hit=true;}if(!hit)break;}
+    l.yy=y;put.push(l);const d=y-l.y;
+    if(l.sd==null||Math.abs(d-l.sd)<0.5)l.sd=d;else{l.sd+=(d-l.sd)*0.3;dirty=true;}
+    l.el.style.transform='translate('+l.x0.toFixed(1)+'px,'+(l.y+l.sd-10).toFixed(1)+'px)';}
 }
 function bnFrame(s,k,t){                                      // 每一格：算角度；骨架模式開著就更新骨架和卡上的數字
   GA.compute(ps,BN.ix,BN.a);
   if(!BN.on)return;
   skUpdate();
+  if(BN.mode===2){muFrame(s,k,t);return;}
   const a=BN.a,c=BN.cyc;let ph=((k+t-c.k0)/c.P)%1;if(ph<0)ph+=1;
   $('ccB').style.setProperty('--ph',ph.toFixed(4));
   BN.st=edgeAt(s,k+t);
@@ -729,7 +842,7 @@ function bnFrame(s,k,t){                                      // 每一格：算
 }
 function bnLabels(){                                          // 畫完 3D 之後：把角度標籤擺到關節旁邊（前腳的放一邊、後腳的放另一邊）
   const L=$('lb');
-  if(!BN.on||!body.visible||fpvOn()){if(BN.lbOn){L.style.display='none';BN.lbOn=false;}return;}
+  if(BN.mode!==1||!body.visible||fpvOn()){if(BN.lbOn){L.style.display='none';BN.lbOn=false;}return;}
   const W=canvas.clientWidth,H=canvas.clientHeight,P=ps.P,ix=BN.ix,o=[0,0,0];
   const pr=j=>{_v.set(mir*P[3*j],P[3*j+1],P[3*j+2]).project(camera);o[0]=(_v.x*0.5+0.5)*W;o[1]=(0.5-_v.y*0.5)*H;o[2]=_v.z;return o;};
   _v.set(mir*P[3*ix.hipL],P[3*ix.hipL+1],P[3*ix.hipL+2]);
@@ -778,11 +891,11 @@ function tick(now){
   if(uwOpen)drawUW(uwT==null?now:uwT);
   if(dirty){const fp=fpvOn(),rr=fp?5:cam.rad,fs=Math.min(4,Math.max(1,rr/9));flG.scale.set(fs,1,fs);
     if(markG){const ms=Math.min(3,Math.max(1,rr/12));for(const m of markAll)for(const o of m.children)o.scale.set(ms,1,ms);}
-    applyCam();$('h4').textContent=fp?'第一人稱｜視野 '+Math.round(fpv.fov)+'°　拖曳＝轉頭看　滾輪＝視野　點兩下＝看回正前方':'鏡頭距離 '+cam.rad.toFixed(1)+' 公尺';renderer.render(scene,camera);dirty=false;bnLabels();}
+    applyCam();$('h4').textContent=fp?'第一人稱｜視野 '+Math.round(fpv.fov)+'°　拖曳＝轉頭看　滾輪＝視野　點兩下＝看回正前方':'鏡頭距離 '+cam.rad.toFixed(1)+' 公尺';renderer.render(scene,camera);dirty=false;bnLabels();muLabels();}
   requestAnimationFrame(tick);
 }
 applyCam();$('load').style.display='none';
-window.__viewer={get lap(){return lap;},get playhead(){return playhead;},get ccr(){return CCR;},ccOf,trail2,get markAll(){return markAll;},get playing(){return playing;},get frame(){return Math.floor(playhead);},seek(f){playhead=f;shownT=-1;},setPlaying,setView,cam,world,snow,trail,pathOf,fl:flG,get flAngle(){return flAng;},get flPh(){return flPh;},get viewLock(){return viewLock;},camera,get mir(){return mir;},setStance,fpv,body,board,ground,ps,jd,EV,edgeAt,setUW,jumpE,get marks(){return markG;},segs:SEGS,set uwT(v){uwT=v;},setBones,get bones(){return BN.on;},bn:BN,skG,pre};   // 檢查用
+window.__viewer={get lap(){return lap;},get playhead(){return playhead;},get ccr(){return CCR;},ccOf,trail2,get markAll(){return markAll;},get playing(){return playing;},get frame(){return Math.floor(playhead);},seek(f){playhead=f;shownT=-1;},setPlaying,setView,cam,world,snow,trail,pathOf,fl:flG,get flAngle(){return flAng;},get flPh(){return flPh;},get viewLock(){return viewLock;},camera,get mir(){return mir;},setStance,fpv,body,board,ground,ps,jd,EV,edgeAt,setUW,jumpE,get marks(){return markG;},segs:SEGS,set uwT(v){uwT=v;},setBones,setMode,get bones(){return BN.on;},bn:BN,mu:MU,skG,pre};   // 檢查用
 requestAnimationFrame(tick);
 }catch(e){console.error(e);$('load').style.display='flex';$('load').innerHTML='載入失敗：'+String(e&&e.message||e).replace(/</g,'&lt;');}
 </script>
