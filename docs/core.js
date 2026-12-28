@@ -151,5 +151,5 @@ function skinCPU(D,si,ps,bind,out){
     out[3*v]=x;out[3*v+1]=y;out[3*v+2]=z;}
   return out;
 }
-G.GNMCore={decode,shapeFor,newPose,evalPose,skinCPU};
+G.GNMCore={decode,shapeFor,newPose,evalPose,skinCPU,unzip,b64Bytes};
 })(typeof window!=='undefined'?window:globalThis);
