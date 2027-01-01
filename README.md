@@ -1,6 +1,6 @@
 # 單板三項核心能力｜標準動作模型（非官方）
 
-**直接看：<https://weiduck.github.io/snowboard-core-competencies-model/>**（電腦、手機都可以，不用安裝）
+**直接看：<https://weiduck.cc/snowboard-core-competencies-model/>**（電腦、手機都可以，不用安裝）
 
 一個單板滑雪連續彎的 3D 人體動作模型，用 three.js 做成網頁：可以自己轉視角、拉遠近、慢動作、逐格看。
 一圈 5.2 秒，不中斷、自動循環。
